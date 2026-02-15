@@ -20,7 +20,9 @@ import {
   RefreshCw,
   Heart,
   Camera,
-  Link2
+  Link2,
+  Upload,
+  Loader2
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
@@ -53,6 +55,9 @@ export default function AdminPage() {
   const [newContent, setNewContent] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [posting, setPosting] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useState<HTMLInputElement | null>(null)[0];
+  const [, setFileInputRef] = useState<HTMLInputElement | null>(null);
 
   // 消息相关
   const [messages, setMessages] = useState<Message[]>([]);
@@ -110,6 +115,36 @@ export default function AdminPage() {
       fetchData();
     }
   }, [isAuthenticated]);
+
+  // 处理文件上传
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const json = await res.json();
+      if (json.success && json.url) {
+        setImageUrl(json.url);
+      } else {
+        alert(json.error || '上传失败');
+      }
+    } catch (err) {
+      console.error('上传失败:', err);
+      alert('上传失败，请重试');
+    }
+    setUploading(false);
+    // 清空文件输入
+    e.target.value = '';
+  };
 
   // 发布动态
   const createPost = async () => {
@@ -272,20 +307,60 @@ export default function AdminPage() {
                   rows={4}
                   className="border-pink-200 dark:border-zinc-600 focus:border-pink-400 focus:ring-pink-400"
                 />
-                <div className="flex gap-2 items-center">
-                  <Link2 className="w-4 h-4 text-pink-400" />
-                  <Input
-                    placeholder="照片链接（可选，支持 jpg/png/webp 格式）"
-                    value={imageUrl}
-                    onChange={(e) => setImageUrl(e.target.value)}
-                    className="flex-1 border-pink-200 dark:border-zinc-600 focus:border-pink-400 focus:ring-pink-400"
-                  />
-                </div>
-                {imageUrl && (
-                  <div className="rounded-lg overflow-hidden border border-pink-100 dark:border-zinc-700">
-                    <img src={imageUrl} alt="预览" className="max-h-48 object-cover" />
+                
+                {/* 图片上传区域 */}
+                <div className="space-y-3">
+                  <div className="flex gap-2">
+                    {/* 本地上传按钮 */}
+                    <label className="flex items-center gap-2 px-4 py-2 bg-pink-50 dark:bg-zinc-800 text-pink-600 dark:text-pink-400 rounded-lg cursor-pointer hover:bg-pink-100 dark:hover:bg-zinc-700 transition-colors border border-pink-200 dark:border-zinc-600">
+                      {uploading ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Upload className="w-4 h-4" />
+                      )}
+                      <span>{uploading ? '上传中...' : '本地上传'}</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/gif,image/webp"
+                        className="hidden"
+                        onChange={handleFileUpload}
+                        disabled={uploading}
+                      />
+                    </label>
+                    
+                    {/* 或者 */}
+                    <span className="text-zinc-400 self-center">或</span>
+                    
+                    {/* 链接输入 */}
+                    <div className="flex-1 flex items-center gap-2">
+                      <Link2 className="w-4 h-4 text-pink-400" />
+                      <Input
+                        placeholder="粘贴图片链接"
+                        value={imageUrl}
+                        onChange={(e) => setImageUrl(e.target.value)}
+                        className="flex-1 border-pink-200 dark:border-zinc-600 focus:border-pink-400 focus:ring-pink-400"
+                      />
+                    </div>
                   </div>
-                )}
+                  
+                  {/* 图片预览 */}
+                  {imageUrl && (
+                    <div className="relative inline-block">
+                      <img 
+                        src={imageUrl} 
+                        alt="预览" 
+                        className="max-h-48 rounded-lg border border-pink-100 dark:border-zinc-700" 
+                      />
+                      <button
+                        onClick={() => setImageUrl('')}
+                        className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )}
+                </div>
+                
                 <Button 
                   onClick={createPost} 
                   disabled={posting || !newContent.trim()}
