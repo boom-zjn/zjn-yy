@@ -22,7 +22,10 @@ import {
   Camera,
   Link2,
   Upload,
-  Loader2
+  Loader2,
+  Pencil,
+  X,
+  Check
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
@@ -56,8 +59,12 @@ export default function AdminPage() {
   const [imageUrl, setImageUrl] = useState('');
   const [posting, setPosting] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const fileInputRef = useState<HTMLInputElement | null>(null)[0];
-  const [, setFileInputRef] = useState<HTMLInputElement | null>(null);
+  
+  // 编辑相关
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editingContent, setEditingContent] = useState('');
+  const [editingImageUrl, setEditingImageUrl] = useState('');
+  const [saving, setSaving] = useState(false);
 
   // 消息相关
   const [messages, setMessages] = useState<Message[]>([]);
@@ -180,6 +187,50 @@ export default function AdminPage() {
     } catch (err) {
       console.error('删除失败:', err);
     }
+  };
+
+  // 开始编辑
+  const startEdit = (post: Post) => {
+    setEditingId(post.id);
+    setEditingContent(post.content);
+    setEditingImageUrl(post.image_url || '');
+  };
+
+  // 取消编辑
+  const cancelEdit = () => {
+    setEditingId(null);
+    setEditingContent('');
+    setEditingImageUrl('');
+  };
+
+  // 保存编辑
+  const saveEdit = async (id: number) => {
+    if (!editingContent.trim()) return;
+    setSaving(true);
+    try {
+      const res = await fetch('/api/posts', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          id, 
+          content: editingContent, 
+          image_url: editingImageUrl || null 
+        }),
+      });
+      const json = await res.json();
+      if (json.data) {
+        setPosts((prev) => 
+          prev.map((p) => (p.id === id ? json.data : p))
+        );
+        setEditingId(null);
+        setEditingContent('');
+        setEditingImageUrl('');
+      }
+    } catch (err) {
+      console.error('更新失败:', err);
+      alert('更新失败，请重试');
+    }
+    setSaving(false);
   };
 
   // 发送回复
@@ -390,33 +441,99 @@ export default function AdminPage() {
                           key={post.id}
                           className="p-4 rounded-xl border border-pink-100 dark:border-zinc-700 bg-white/50 dark:bg-zinc-800/50 space-y-3"
                         >
-                          <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
-                            {post.content}
-                          </p>
-                          {post.image_url && (
-                            <img
-                              src={post.image_url}
-                              alt="配图"
-                              className="rounded-lg max-h-40 object-cover"
-                            />
+                          {/* 编辑模式 */}
+                          {editingId === post.id ? (
+                            <>
+                              <Textarea
+                                value={editingContent}
+                                onChange={(e) => setEditingContent(e.target.value)}
+                                rows={3}
+                                className="border-pink-200 dark:border-zinc-600"
+                                placeholder="修改内容..."
+                              />
+                              <div className="flex gap-2 items-center">
+                                <Link2 className="w-4 h-4 text-pink-400" />
+                                <Input
+                                  value={editingImageUrl}
+                                  onChange={(e) => setEditingImageUrl(e.target.value)}
+                                  placeholder="图片链接（可选）"
+                                  className="flex-1 border-pink-200 dark:border-zinc-600"
+                                />
+                              </div>
+                              {editingImageUrl && (
+                                <img
+                                  src={editingImageUrl}
+                                  alt="预览"
+                                  className="rounded-lg max-h-32 object-contain"
+                                />
+                              )}
+                              <div className="flex gap-2 justify-end">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={cancelEdit}
+                                  disabled={saving}
+                                >
+                                  <X className="h-4 w-4 mr-1" />
+                                  取消
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  onClick={() => saveEdit(post.id)}
+                                  disabled={saving || !editingContent.trim()}
+                                  className="bg-pink-500 hover:bg-pink-600"
+                                >
+                                  {saving ? (
+                                    <Loader2 className="h-4 w-4 animate-spin mr-1" />
+                                  ) : (
+                                    <Check className="h-4 w-4 mr-1" />
+                                  )}
+                                  保存
+                                </Button>
+                              </div>
+                            </>
+                          ) : (
+                            <>
+                              <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
+                                {post.content}
+                              </p>
+                              {post.image_url && (
+                                <img
+                                  src={post.image_url}
+                                  alt="配图"
+                                  className="rounded-lg max-h-40 object-contain"
+                                />
+                              )}
+                              <div className="flex items-center justify-between text-sm">
+                                <span className="text-gray-400">
+                                  {formatDistanceToNow(new Date(post.created_at), {
+                                    addSuffix: true,
+                                    locale: zhCN,
+                                  })}
+                                </span>
+                                <div className="flex gap-2">
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-blue-500 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950"
+                                    onClick={() => startEdit(post)}
+                                  >
+                                    <Pencil className="h-4 w-4 mr-1" />
+                                    编辑
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950"
+                                    onClick={() => deletePost(post.id)}
+                                  >
+                                    <Trash2 className="h-4 w-4 mr-1" />
+                                    删除
+                                  </Button>
+                                </div>
+                              </div>
+                            </>
                           )}
-                          <div className="flex items-center justify-between text-sm">
-                            <span className="text-gray-400">
-                              {formatDistanceToNow(new Date(post.created_at), {
-                                addSuffix: true,
-                                locale: zhCN,
-                              })}
-                            </span>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950"
-                              onClick={() => deletePost(post.id)}
-                            >
-                              <Trash2 className="h-4 w-4 mr-1" />
-                              删除
-                            </Button>
-                          </div>
                         </div>
                       ))}
                     </div>

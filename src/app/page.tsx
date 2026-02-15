@@ -420,19 +420,21 @@ export default function Home() {
               <p className="text-sm text-zinc-300 dark:text-zinc-600 mt-2">去后台添加你们的照片吧~</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {photoPosts.map((post, index) => (
                 <Dialog key={post.id}>
                   <DialogTrigger asChild>
                     <div 
-                      className={`relative group cursor-pointer overflow-hidden rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 hover:border-pink-400 transition-colors ${
-                        index % 5 === 0 ? 'md:col-span-2 md:row-span-2' : ''
+                      className={`relative group cursor-pointer overflow-hidden rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 hover:border-pink-400 transition-colors bg-zinc-100 dark:bg-zinc-800 ${
+                        index === 0 ? 'md:col-span-2 md:row-span-2' : ''
                       }`}
                     >
                       <img
                         src={post.image_url!}
                         alt={post.content}
-                        className="w-full h-48 md:h-64 object-cover transition-transform duration-500 group-hover:scale-110"
+                        className={`w-full transition-transform duration-500 group-hover:scale-105 ${
+                          index === 0 ? 'h-64 md:h-96' : 'h-48 md:h-56'
+                        } object-contain`}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                         <div className="absolute bottom-0 left-0 right-0 p-4">

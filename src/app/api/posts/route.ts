@@ -76,3 +76,39 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: '服务器错误' }, { status: 500 });
   }
 }
+
+// PUT - 更新动态
+export async function PUT(request: NextRequest) {
+  try {
+    const client = getSupabaseClient();
+    const body = await request.json();
+    const { id, content, image_url } = body;
+
+    if (!id) {
+      return NextResponse.json({ error: '缺少 ID 参数' }, { status: 400 });
+    }
+
+    if (!content || content.trim() === '') {
+      return NextResponse.json({ error: '内容不能为空' }, { status: 400 });
+    }
+
+    const { data, error } = await client
+      .from('posts')
+      .update({ 
+        content: content.trim(), 
+        image_url: image_url || null,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    return NextResponse.json({ data });
+  } catch (err) {
+    return NextResponse.json({ error: '服务器错误' }, { status: 500 });
+  }
+}
