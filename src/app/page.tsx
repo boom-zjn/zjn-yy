@@ -37,6 +37,12 @@ interface Message {
   created_at: string;
 }
 
+interface FloatingHeart {
+  id: number;
+  x: number;
+  y: number;
+}
+
 export default function Home() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -45,6 +51,7 @@ export default function Home() {
   const [sending, setSending] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [floatingHearts, setFloatingHearts] = useState<FloatingHeart[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // 恋爱纪念日 - 2025年8月30日
@@ -101,6 +108,42 @@ export default function Home() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // 点击爱心效果
+  useEffect(() => {
+    const handleClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+      
+      // 检查是否点击的是按钮、链接、输入框等交互元素
+      const isInteractive = 
+        target.tagName === 'BUTTON' ||
+        target.tagName === 'A' ||
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.closest('button') ||
+        target.closest('a') ||
+        target.closest('input') ||
+        target.closest('textarea');
+      
+      if (!isInteractive) {
+        const newHeart: FloatingHeart = {
+          id: Date.now() + Math.random(),
+          x: e.clientX,
+          y: e.clientY,
+        };
+        
+        setFloatingHearts(prev => [...prev, newHeart]);
+        
+        // 1秒后移除爱心
+        setTimeout(() => {
+          setFloatingHearts(prev => prev.filter(h => h.id !== newHeart.id));
+        }, 1000);
+      }
+    };
+
+    document.addEventListener('click', handleClick);
+    return () => document.removeEventListener('click', handleClick);
+  }, []);
+
   // 消息滚动到底部
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -148,6 +191,48 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-white dark:bg-zinc-950">
       
+      {/* 漂浮爱心效果 */}
+      {floatingHearts.map(heart => (
+        <div
+          key={heart.id}
+          className="fixed pointer-events-none z-[9999] animate-float-up"
+          style={{
+            left: heart.x - 20,
+            top: heart.y - 20,
+          }}
+        >
+          <svg
+            width="40"
+            height="40"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient id="heartGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#FFB6C1" />
+                <stop offset="50%" stopColor="#FF69B4" />
+                <stop offset="100%" stopColor="#FF1493" />
+              </linearGradient>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="1" result="coloredBlur"/>
+                <feMerge>
+                  <feMergeNode in="coloredBlur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+            </defs>
+            <path
+              d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+              fill="url(#heartGradient)"
+              filter="url(#glow)"
+            />
+            {/* 高光效果 */}
+            <ellipse cx="7" cy="8" rx="2" ry="1.5" fill="white" opacity="0.6" />
+          </svg>
+        </div>
+      ))}
+
       {/* 顶部导航栏 */}
       <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-5xl">
         <div className="bg-white dark:bg-zinc-900 rounded-full border-2 border-zinc-900 dark:border-zinc-100 shadow-lg px-4 md:px-6 py-3 flex items-center justify-between">
