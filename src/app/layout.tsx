@@ -4,11 +4,11 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: 'MyPlanet - 我的个人小站',
-    template: '%s | MyPlanet',
+    default: '我们的故事 | 爱情记录',
+    template: '%s | 我们的故事',
   },
   description:
-    '欢迎来到我的个人空间，在这里记录生活、分享点滴，期待与你交流。',
+    '记录我们爱情的每一个美好瞬间，分享甜蜜时光，留下珍贵回忆。',
   keywords: [
     '扣子编程',
     'Coze Code',

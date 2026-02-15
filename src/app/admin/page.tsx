@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   Plus, 
@@ -18,7 +17,10 @@ import {
   MessageCircle, 
   FileText,
   LogOut,
-  RefreshCw
+  RefreshCw,
+  Heart,
+  Camera,
+  Link2
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
@@ -155,7 +157,7 @@ export default function AdminPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           content: replyContent,
-          author_name: '站长',
+          author_name: '我们',
           is_owner: true,
         }),
       });
@@ -173,13 +175,13 @@ export default function AdminPage() {
   // 未登录状态
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900 flex items-center justify-center p-4">
-        <Card className="w-full max-w-md">
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-50 to-orange-50 dark:from-zinc-950 dark:to-zinc-900 flex items-center justify-center p-4">
+        <Card className="w-full max-w-md border-pink-100 dark:border-zinc-700 shadow-xl">
           <CardHeader className="text-center">
-            <div className="mx-auto mb-4 w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
-              <Lock className="h-6 w-6 text-slate-500" />
+            <div className="mx-auto mb-4 w-14 h-14 rounded-full bg-gradient-to-br from-pink-100 to-rose-100 dark:from-zinc-800 dark:to-zinc-700 flex items-center justify-center">
+              <Heart className="h-7 w-7 text-pink-400" fill="currentColor" />
             </div>
-            <CardTitle>管理后台</CardTitle>
+            <CardTitle className="text-xl">管理后台</CardTitle>
             <CardDescription>请输入管理密码进入</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -189,16 +191,20 @@ export default function AdminPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
+              className="border-pink-200 dark:border-zinc-600 focus:border-pink-400 focus:ring-pink-400"
             />
             {authError && (
-              <p className="text-sm text-red-500 text-center">{authError}</p>
+              <p className="text-sm text-rose-500 text-center">{authError}</p>
             )}
-            <Button className="w-full" onClick={handleLogin}>
+            <Button 
+              className="w-full bg-gradient-to-r from-pink-400 to-rose-500 hover:from-pink-500 hover:to-rose-600" 
+              onClick={handleLogin}
+            >
               进入后台
             </Button>
             <Button 
               variant="ghost" 
-              className="w-full" 
+              className="w-full text-gray-500" 
               onClick={() => router.push('/')}
             >
               返回首页
@@ -211,22 +217,23 @@ export default function AdminPage() {
 
   // 已登录状态
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900">
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-rose-50 to-orange-50 dark:from-zinc-950 dark:to-zinc-900">
       {/* 顶部导航 */}
-      <header className="sticky top-0 z-50 border-b bg-white/80 backdrop-blur-sm dark:bg-slate-950/80">
+      <header className="sticky top-0 z-50 border-b border-pink-100 dark:border-zinc-800 bg-white/80 dark:bg-zinc-900/80 backdrop-blur-sm">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+          <h1 className="text-xl font-bold flex items-center gap-2">
+            <Heart className="w-5 h-5 text-pink-400" fill="currentColor" />
             管理后台
           </h1>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
             <Button variant="ghost" size="sm" onClick={fetchData} disabled={loading}>
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             </Button>
-            <Button variant="outline" size="sm" onClick={() => router.push('/')}>
+            <Button variant="outline" size="sm" onClick={() => router.push('/')} className="border-pink-200 text-pink-600 hover:bg-pink-50">
               查看网站
             </Button>
-            <Button variant="ghost" size="sm" onClick={handleLogout}>
-              <LogOut className="h-4 w-4 mr-2" />
+            <Button variant="ghost" size="sm" onClick={handleLogout} className="text-gray-500">
+              <LogOut className="h-4 w-4 mr-1" />
               退出
             </Button>
           </div>
@@ -235,73 +242,91 @@ export default function AdminPage() {
 
       <main className="container mx-auto px-4 py-8">
         <Tabs defaultValue="posts" className="space-y-6">
-          <TabsList className="grid w-full max-w-md grid-cols-2">
-            <TabsTrigger value="posts" className="gap-2">
-              <FileText className="h-4 w-4" />
-              动态管理
+          <TabsList className="bg-white/70 dark:bg-zinc-800/70 border border-pink-100 dark:border-zinc-700">
+            <TabsTrigger value="posts" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-400 data-[state=active]:to-rose-500 data-[state=active]:text-white">
+              <Camera className="h-4 w-4" />
+              发布动态
             </TabsTrigger>
-            <TabsTrigger value="messages" className="gap-2">
+            <TabsTrigger value="messages" className="gap-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-pink-400 data-[state=active]:to-rose-500 data-[state=active]:text-white">
               <MessageCircle className="h-4 w-4" />
-              访客消息
+              留言管理
             </TabsTrigger>
           </TabsList>
 
           {/* 动态管理 */}
           <TabsContent value="posts" className="space-y-6">
             {/* 发布新动态 */}
-            <Card>
+            <Card className="border-pink-100 dark:border-zinc-700 shadow-lg">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Plus className="h-5 w-5" />
+                  <Plus className="h-5 w-5 text-pink-400" />
                   发布新动态
                 </CardTitle>
+                <CardDescription>记录你们的美好瞬间</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <Textarea
-                  placeholder="分享你的日常..."
+                  placeholder="写下你们的故事..."
                   value={newContent}
                   onChange={(e) => setNewContent(e.target.value)}
                   rows={4}
+                  className="border-pink-200 dark:border-zinc-600 focus:border-pink-400 focus:ring-pink-400"
                 />
-                <Input
-                  placeholder="图片链接（可选）"
-                  value={imageUrl}
-                  onChange={(e) => setImageUrl(e.target.value)}
-                />
-                <Button onClick={createPost} disabled={posting || !newContent.trim()}>
+                <div className="flex gap-2 items-center">
+                  <Link2 className="w-4 h-4 text-pink-400" />
+                  <Input
+                    placeholder="照片链接（可选，支持 jpg/png/webp 格式）"
+                    value={imageUrl}
+                    onChange={(e) => setImageUrl(e.target.value)}
+                    className="flex-1 border-pink-200 dark:border-zinc-600 focus:border-pink-400 focus:ring-pink-400"
+                  />
+                </div>
+                {imageUrl && (
+                  <div className="rounded-lg overflow-hidden border border-pink-100 dark:border-zinc-700">
+                    <img src={imageUrl} alt="预览" className="max-h-48 object-cover" />
+                  </div>
+                )}
+                <Button 
+                  onClick={createPost} 
+                  disabled={posting || !newContent.trim()}
+                  className="bg-gradient-to-r from-pink-400 to-rose-500 hover:from-pink-500 hover:to-rose-600"
+                >
                   {posting ? '发布中...' : '发布动态'}
                 </Button>
               </CardContent>
             </Card>
 
             {/* 动态列表 */}
-            <Card>
+            <Card className="border-pink-100 dark:border-zinc-700 shadow-lg">
               <CardHeader>
-                <CardTitle>已发布的动态 ({posts.length})</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                  <FileText className="h-5 w-5 text-pink-400" />
+                  已发布的动态 ({posts.length})
+                </CardTitle>
               </CardHeader>
               <CardContent>
                 <ScrollArea className="h-[500px] pr-4">
                   {posts.length === 0 ? (
-                    <p className="text-center text-slate-400 py-8">暂无动态</p>
+                    <p className="text-center text-gray-400 py-8">暂无动态</p>
                   ) : (
                     <div className="space-y-4">
                       {posts.map((post) => (
                         <div
                           key={post.id}
-                          className="p-4 rounded-lg border bg-white dark:bg-slate-900 space-y-3"
+                          className="p-4 rounded-xl border border-pink-100 dark:border-zinc-700 bg-white/50 dark:bg-zinc-800/50 space-y-3"
                         >
-                          <p className="text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
+                          <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
                             {post.content}
                           </p>
                           {post.image_url && (
                             <img
                               src={post.image_url}
                               alt="配图"
-                              className="rounded-lg max-h-48 object-cover"
+                              className="rounded-lg max-h-40 object-cover"
                             />
                           )}
                           <div className="flex items-center justify-between text-sm">
-                            <span className="text-slate-400">
+                            <span className="text-gray-400">
                               {formatDistanceToNow(new Date(post.created_at), {
                                 addSuffix: true,
                                 locale: zhCN,
@@ -310,7 +335,7 @@ export default function AdminPage() {
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="text-red-500 hover:text-red-600 hover:bg-red-50"
+                              className="text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950"
                               onClick={() => deletePost(post.id)}
                             >
                               <Trash2 className="h-4 w-4 mr-1" />
@@ -329,64 +354,69 @@ export default function AdminPage() {
           {/* 访客消息 */}
           <TabsContent value="messages" className="space-y-6">
             {/* 发送回复 */}
-            <Card>
+            <Card className="border-pink-100 dark:border-zinc-700 shadow-lg">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Send className="h-5 w-5" />
-                  发送回复
+                  <Send className="h-5 w-5 text-pink-400" />
+                  回复留言
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <Textarea
-                  placeholder="作为站长回复访客..."
+                  placeholder="回复访客的留言..."
                   value={replyContent}
                   onChange={(e) => setReplyContent(e.target.value)}
                   rows={3}
+                  className="border-pink-200 dark:border-zinc-600 focus:border-pink-400 focus:ring-pink-400"
                 />
-                <Button onClick={sendReply} disabled={sending || !replyContent.trim()}>
+                <Button 
+                  onClick={sendReply} 
+                  disabled={sending || !replyContent.trim()}
+                  className="bg-gradient-to-r from-pink-400 to-rose-500 hover:from-pink-500 hover:to-rose-600"
+                >
                   {sending ? '发送中...' : '发送回复'}
                 </Button>
               </CardContent>
             </Card>
 
             {/* 消息列表 */}
-            <Card>
+            <Card className="border-pink-100 dark:border-zinc-700 shadow-lg">
               <CardHeader>
-                <CardTitle>消息记录 ({messages.length})</CardTitle>
+                <CardTitle>留言记录 ({messages.length})</CardTitle>
               </CardHeader>
               <CardContent>
                 <ScrollArea className="h-[500px] pr-4">
                   {messages.length === 0 ? (
-                    <p className="text-center text-slate-400 py-8">暂无消息</p>
+                    <p className="text-center text-gray-400 py-8">暂无留言</p>
                   ) : (
                     <div className="space-y-3">
                       {messages.slice().reverse().map((msg) => (
                         <div
                           key={msg.id}
-                          className={`p-3 rounded-lg ${
+                          className={`p-4 rounded-xl ${
                             msg.is_owner
-                              ? 'bg-blue-50 dark:bg-blue-950 border border-blue-100 dark:border-blue-900'
-                              : 'bg-slate-50 dark:bg-slate-900 border'
+                              ? 'bg-gradient-to-r from-pink-50 to-rose-50 dark:from-pink-950/30 dark:to-rose-950/30 border border-pink-100 dark:border-pink-900'
+                              : 'bg-white/50 dark:bg-zinc-800/50 border border-pink-50 dark:border-zinc-700'
                           }`}
                         >
-                          <div className="flex items-center gap-2 mb-1">
+                          <div className="flex items-center gap-2 mb-2">
                             <span
                               className={`text-xs font-medium ${
                                 msg.is_owner
-                                  ? 'text-blue-600 dark:text-blue-400'
-                                  : 'text-slate-600 dark:text-slate-400'
+                                  ? 'text-pink-600 dark:text-pink-400'
+                                  : 'text-gray-600 dark:text-gray-400'
                               }`}
                             >
-                              {msg.is_owner ? '站长回复' : msg.author_name}
+                              {msg.is_owner ? '❤️ 我们的回复' : msg.author_name}
                             </span>
-                            <span className="text-xs text-slate-400">
+                            <span className="text-xs text-gray-400">
                               {formatDistanceToNow(new Date(msg.created_at), {
                                 addSuffix: true,
                                 locale: zhCN,
                               })}
                             </span>
                           </div>
-                          <p className="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-wrap">
+                          <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap">
                             {msg.content}
                           </p>
                         </div>
