@@ -352,7 +352,7 @@ export default function Home() {
               <span className="inline-block bg-pink-400 text-white px-4 py-1 rounded-lg mr-2">关于</span>
               <span className="inline-block bg-blue-400 text-white px-4 py-1 rounded-lg">我们</span>
             </h2>
-            <p className="text-zinc-500 dark:text-zinc-400">我们的故事，从这里开始</p>
+            <p className="text-zinc-500 dark:text-zinc-400">我们的故事开始啦</p>
           </div>
 
           <div className="grid md:grid-cols-2 gap-8">
@@ -368,7 +368,7 @@ export default function Home() {
                 </div>
               </div>
               <p className="text-zinc-600 dark:text-zinc-300">
-                喜欢唱歌、追剧、美食，热爱生活中的每一个小确幸。
+                要一直听老公的话（老公写的网站，老公说的算）
               </p>
             </div>
 
@@ -380,11 +380,11 @@ export default function Home() {
                 </div>
                 <div>
                   <h3 className="font-bold text-lg">关于他</h3>
-                  <p className="text-zinc-500 text-sm">阳光、幽默、靠谱</p>
+                  <p className="text-zinc-500 text-sm">...无...</p>
                 </div>
               </div>
               <p className="text-zinc-600 dark:text-zinc-300">
-                喜欢运动、游戏、科技，愿意为她学习做饭。
+                我才是老大，嘿嘿
               </p>
             </div>
           </div>
@@ -396,8 +396,7 @@ export default function Home() {
               我们的故事
             </h3>
             <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">
-              2025年8月30日，我们正式在一起。从相识到相恋，每一个瞬间都值得珍藏。
-              这个小站用来记录我们的点点滴滴，感谢你的来访。
+              2025年8月30日，我们正式在一起啦。
             </p>
           </div>
         </div>
