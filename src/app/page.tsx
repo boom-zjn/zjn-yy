@@ -46,8 +46,8 @@ export default function Home() {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // 恋爱纪念日 - 可以修改成你们的日期
-  const anniversaryDate = new Date('2023-02-14');
+  // 恋爱纪念日 - 2025年8月30日，今天刚好169天，明天会自动变成170天
+  const anniversaryDate = new Date('2025-08-30');
   const daysTogether = Math.floor((Date.now() - anniversaryDate.getTime()) / (1000 * 60 * 60 * 24));
 
   // 获取动态
@@ -152,12 +152,25 @@ export default function Home() {
         </div>
 
         <div className="relative z-10 text-center px-6">
-          {/* 头像区域 - 使用你们的照片 */}
-          <div className="flex justify-center items-center gap-4 mb-8">
-            <div className="relative w-28 h-28 md:w-36 md:h-36 rounded-full overflow-hidden shadow-xl shadow-pink-200/50 dark:shadow-pink-500/20 ring-4 ring-pink-300/50 dark:ring-pink-500/30">
+          {/* 头像区域 - 女生左，男生右，中间爱心 */}
+          <div className="flex justify-center items-center gap-3 md:gap-6 mb-8">
+            {/* 女生头像 */}
+            <div className="relative w-28 h-28 md:w-36 md:h-36 rounded-full overflow-hidden shadow-xl shadow-pink-200/50 dark:shadow-pink-500/20 ring-4 ring-pink-300 dark:ring-pink-500">
               <img 
-                src="/couple.png" 
-                alt="我们的照片" 
+                src="/photo1.jpg" 
+                alt="她" 
+                className="w-full h-full object-cover"
+              />
+            </div>
+            {/* 中间爱心 */}
+            <div className="relative flex-shrink-0">
+              <Heart className="w-10 h-10 md:w-14 md:h-14 text-rose-400 animate-pulse drop-shadow-lg" fill="currentColor" />
+            </div>
+            {/* 男生头像 */}
+            <div className="relative w-28 h-28 md:w-36 md:h-36 rounded-full overflow-hidden shadow-xl shadow-blue-200/50 dark:shadow-blue-500/20 ring-4 ring-blue-300 dark:ring-blue-500">
+              <img 
+                src="/photo2.jpg" 
+                alt="他" 
                 className="w-full h-full object-cover"
               />
             </div>
