@@ -152,20 +152,14 @@ export default function Home() {
         </div>
 
         <div className="relative z-10 text-center px-6">
-          {/* 头像区域 */}
+          {/* 头像区域 - 使用你们的照片 */}
           <div className="flex justify-center items-center gap-4 mb-8">
-            <div className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-gradient-to-br from-pink-300 to-rose-400 p-1 shadow-xl shadow-pink-200/50 dark:shadow-pink-500/20">
-              <div className="w-full h-full rounded-full bg-gradient-to-br from-pink-100 to-rose-100 dark:from-zinc-800 dark:to-zinc-700 flex items-center justify-center">
-                <span className="text-3xl md:text-4xl">👩</span>
-              </div>
-            </div>
-            <div className="relative">
-              <Heart className="w-8 h-8 text-rose-400 animate-pulse" fill="currentColor" />
-            </div>
-            <div className="w-24 h-24 md:w-32 md:h-32 rounded-full bg-gradient-to-br from-blue-300 to-indigo-400 p-1 shadow-xl shadow-blue-200/50 dark:shadow-blue-500/20">
-              <div className="w-full h-full rounded-full bg-gradient-to-br from-blue-100 to-indigo-100 dark:from-zinc-800 dark:to-zinc-700 flex items-center justify-center">
-                <span className="text-3xl md:text-4xl">👨</span>
-              </div>
+            <div className="relative w-28 h-28 md:w-36 md:h-36 rounded-full overflow-hidden shadow-xl shadow-pink-200/50 dark:shadow-pink-500/20 ring-4 ring-pink-300/50 dark:ring-pink-500/30">
+              <img 
+                src="/couple.png" 
+                alt="我们的照片" 
+                className="w-full h-full object-cover"
+              />
             </div>
           </div>
 
