@@ -10,16 +10,16 @@ import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
 import { 
   Heart, 
   Send, 
-  ChevronDown, 
   MessageCircle, 
   Camera,
   Calendar,
-  MapPin,
-  Sparkles,
-  Clock,
-  Quote,
-  Image as ImageIcon,
-  X
+  ImageIcon,
+  Users,
+  Mail,
+  Menu,
+  X,
+  ChevronDown,
+  Sparkles
 } from 'lucide-react';
 
 interface Post {
@@ -43,10 +43,11 @@ export default function Home() {
   const [newMessage, setNewMessage] = useState('');
   const [authorName, setAuthorName] = useState('');
   const [sending, setSending] = useState(false);
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [activeSection, setActiveSection] = useState('home');
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // 恋爱纪念日 - 2025年8月30日，今天刚好169天，明天会自动变成170天
+  // 恋爱纪念日 - 2025年8月30日
   const anniversaryDate = new Date('2025-08-30');
   const daysTogether = Math.floor((Date.now() - anniversaryDate.getTime()) / (1000 * 60 * 60 * 24));
 
@@ -78,10 +79,41 @@ export default function Home() {
     fetchMessages();
   }, []);
 
+  // 滚动监听
+  useEffect(() => {
+    const handleScroll = () => {
+      const sections = ['home', 'about', 'gallery', 'contact'];
+      const scrollPosition = window.scrollY + window.innerHeight / 3;
+      
+      for (const section of sections) {
+        const element = document.getElementById(section);
+        if (element) {
+          const { offsetTop, offsetHeight } = element;
+          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
+            setActiveSection(section);
+            break;
+          }
+        }
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   // 消息滚动到底部
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  // 滚动到指定区块
+  const scrollToSection = (sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+    setIsMenuOpen(false);
+  };
 
   // 发送消息
   const sendMessage = async (e: React.FormEvent) => {
@@ -110,130 +142,291 @@ export default function Home() {
     setSending(false);
   };
 
-  // 滚动到指定区块
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
   // 提取有图片的动态作为照片墙
   const photoPosts = posts.filter(p => p.image_url);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-rose-50 via-pink-50 to-orange-50 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-950">
+    <div className="min-h-screen bg-white dark:bg-zinc-950">
       
-      {/* Hero 区块 - 浪漫渐变背景 */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        {/* 装饰性背景 */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-pink-200/30 dark:bg-pink-500/10 rounded-full blur-3xl" />
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-rose-200/30 dark:bg-rose-500/10 rounded-full blur-3xl" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-orange-100/20 dark:bg-orange-500/5 rounded-full blur-3xl" />
-          
-          {/* 漂浮的心形装饰 */}
-          {[...Array(6)].map((_, i) => (
-            <div
-              key={i}
-              className="absolute animate-float"
-              style={{
-                left: `${15 + i * 15}%`,
-                top: `${10 + (i % 3) * 30}%`,
-                animationDelay: `${i * 0.5}s`,
-              }}
-            >
-              <Heart 
-                className="w-4 h-4 text-pink-300/40 dark:text-pink-500/20" 
-                fill="currentColor"
-              />
+      {/* 顶部导航栏 */}
+      <nav className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-5xl">
+        <div className="bg-white dark:bg-zinc-900 rounded-full border-2 border-zinc-900 dark:border-zinc-100 shadow-lg px-4 md:px-6 py-3 flex items-center justify-between">
+          {/* Logo */}
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-pink-400 to-rose-500 flex items-center justify-center shadow-md">
+              <Heart className="w-5 h-5 text-white" fill="currentColor" />
             </div>
-          ))}
+            <span className="hidden md:block font-bold text-lg">Our Love</span>
+          </div>
+
+          {/* 桌面导航菜单 */}
+          <div className="hidden md:flex items-center gap-1">
+            <button
+              onClick={() => scrollToSection('home')}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                activeSection === 'home' 
+                  ? 'bg-zinc-900 text-white' 
+                  : 'hover:bg-zinc-100 dark:hover:bg-zinc-800'
+              }`}
+            >
+              首页
+            </button>
+            <button
+              onClick={() => scrollToSection('about')}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                activeSection === 'about' 
+                  ? 'bg-zinc-900 text-white' 
+                  : 'hover:bg-zinc-100 dark:hover:bg-zinc-800'
+              }`}
+            >
+              关于我们
+            </button>
+            <button
+              onClick={() => scrollToSection('gallery')}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                activeSection === 'gallery' 
+                  ? 'bg-zinc-900 text-white' 
+                  : 'hover:bg-zinc-100 dark:hover:bg-zinc-800'
+              }`}
+            >
+              相册
+            </button>
+            <button
+              onClick={() => scrollToSection('contact')}
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                activeSection === 'contact' 
+                  ? 'bg-zinc-900 text-white' 
+                  : 'hover:bg-zinc-100 dark:hover:bg-zinc-800'
+              }`}
+            >
+              留言
+            </button>
+          </div>
+
+          {/* 右侧按钮 */}
+          <div className="flex items-center gap-2">
+            <a href="/admin" className="hidden md:flex">
+              <Button 
+                variant="outline" 
+                size="sm"
+                className="rounded-full border-2 border-zinc-900 dark:border-zinc-100"
+              >
+                管理
+              </Button>
+            </a>
+            
+            {/* 移动端菜单按钮 */}
+            <button 
+              className="md:hidden p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+            >
+              {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
 
-        <div className="relative z-10 text-center px-6">
-          {/* 头像区域 - 女生左，男生右，中间爱心 */}
-          <div className="flex justify-center items-center gap-3 md:gap-6 mb-8">
-            {/* 女生头像 */}
-            <div className="relative w-28 h-28 md:w-36 md:h-36 rounded-full overflow-hidden shadow-xl shadow-pink-200/50 dark:shadow-pink-500/20 ring-4 ring-pink-300 dark:ring-pink-500">
-              <img 
-                src="/photo1.jpg" 
-                alt="她" 
-                className="w-full h-full object-cover"
-              />
+        {/* 移动端菜单 */}
+        {isMenuOpen && (
+          <div className="md:hidden mt-2 bg-white dark:bg-zinc-900 rounded-2xl border-2 border-zinc-900 dark:border-zinc-100 shadow-lg p-4 space-y-2">
+            <button
+              onClick={() => scrollToSection('home')}
+              className="w-full text-left px-4 py-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            >
+              首页
+            </button>
+            <button
+              onClick={() => scrollToSection('about')}
+              className="w-full text-left px-4 py-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            >
+              关于我们
+            </button>
+            <button
+              onClick={() => scrollToSection('gallery')}
+              className="w-full text-left px-4 py-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            >
+              相册
+            </button>
+            <button
+              onClick={() => scrollToSection('contact')}
+              className="w-full text-left px-4 py-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800"
+            >
+              留言
+            </button>
+            <Separator />
+            <a href="/admin" className="block px-4 py-2 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800">
+              管理后台
+            </a>
+          </div>
+        )}
+      </nav>
+
+      {/* Hero 区块 - 首页 */}
+      <section id="home" className="min-h-screen flex items-center pt-24 pb-12 px-6">
+        <div className="max-w-6xl mx-auto w-full">
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+            {/* 左侧文字区 */}
+            <div className="order-2 lg:order-1">
+              <div className="space-y-4">
+                <p className="text-zinc-500 dark:text-zinc-400 text-lg">欢迎来到</p>
+                
+                {/* 名字高亮显示 */}
+                <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
+                  <span className="inline-block bg-pink-400 text-white px-3 py-1 rounded-lg mb-2">我们</span>
+                  <br />
+                  <span className="inline-block bg-blue-400 text-white px-3 py-1 rounded-lg">的小站</span>
+                </h1>
+                
+                <p className="text-zinc-600 dark:text-zinc-300 text-lg md:text-xl leading-relaxed">
+                  记录爱情的每一个美好瞬间
+                  <br />
+                  分享生活中的点点滴滴
+                </p>
+
+                {/* 恋爱天数 */}
+                <div className="inline-flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800 px-4 py-2 rounded-full">
+                  <Heart className="w-5 h-5 text-pink-500" fill="currentColor" />
+                  <span className="text-zinc-700 dark:text-zinc-300">
+                    在一起 <span className="font-bold text-pink-500 text-xl">{daysTogether}</span> 天
+                  </span>
+                  <Sparkles className="w-4 h-4 text-amber-400" />
+                </div>
+              </div>
+
+              {/* 按钮组 */}
+              <div className="flex flex-wrap gap-4 mt-8">
+                <button 
+                  onClick={() => scrollToSection('contact')}
+                  className="px-6 py-3 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 rounded-full font-medium hover:scale-105 transition-transform shadow-lg"
+                >
+                  给我们留言
+                </button>
+                <button 
+                  onClick={() => scrollToSection('gallery')}
+                  className="px-6 py-3 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 rounded-full font-medium border-2 border-zinc-900 dark:border-zinc-100 hover:scale-105 transition-transform"
+                >
+                  浏览相册
+                </button>
+              </div>
             </div>
-            {/* 中间爱心 */}
-            <div className="relative flex-shrink-0">
-              <Heart className="w-10 h-10 md:w-14 md:h-14 text-rose-400 animate-pulse drop-shadow-lg" fill="currentColor" />
-            </div>
-            {/* 男生头像 */}
-            <div className="relative w-28 h-28 md:w-36 md:h-36 rounded-full overflow-hidden shadow-xl shadow-blue-200/50 dark:shadow-blue-500/20 ring-4 ring-blue-300 dark:ring-blue-500">
-              <img 
-                src="/photo2.jpg" 
-                alt="他" 
-                className="w-full h-full object-cover"
-              />
+
+            {/* 右侧图片区 */}
+            <div className="order-1 lg:order-2 flex justify-center">
+              <div className="relative">
+                {/* 装饰背景 */}
+                <div className="absolute -top-4 -right-4 w-full h-full bg-pink-200 dark:bg-pink-900/30 rounded-3xl" />
+                <div className="absolute -bottom-4 -left-4 w-3/4 h-3/4 bg-blue-200 dark:bg-blue-900/30 rounded-3xl" />
+                
+                {/* 双人头像 */}
+                <div className="relative bg-gradient-to-br from-pink-100 to-blue-100 dark:from-pink-900/30 dark:to-blue-900/30 rounded-3xl p-6 border-2 border-zinc-900 dark:border-zinc-100">
+                  <div className="flex items-center justify-center gap-4">
+                    <div className="relative w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-4 border-white dark:border-zinc-800 shadow-xl">
+                      <img src="/photo1.jpg" alt="她" className="w-full h-full object-cover" />
+                    </div>
+                    <div className="relative">
+                      <Heart className="w-8 h-8 md:w-10 md:h-10 text-pink-500 animate-pulse" fill="currentColor" />
+                    </div>
+                    <div className="relative w-32 h-32 md:w-40 md:h-40 rounded-full overflow-hidden border-4 border-white dark:border-zinc-800 shadow-xl">
+                      <img src="/photo2.jpg" alt="他" className="w-full h-full object-cover" />
+                    </div>
+                  </div>
+                  
+                  {/* 装饰元素 */}
+                  <div className="absolute -top-2 -right-2 w-8 h-8 bg-yellow-300 rounded-full flex items-center justify-center text-sm">
+                    ✨
+                  </div>
+                  <div className="absolute -bottom-2 -left-2 w-8 h-8 bg-pink-300 rounded-full flex items-center justify-center text-sm">
+                    💕
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-
-          {/* 标题 */}
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-4">
-            <span className="bg-gradient-to-r from-rose-500 via-pink-500 to-orange-400 bg-clip-text text-transparent">
-              我们的故事
-            </span>
-          </h1>
-          
-          <p className="text-lg md:text-xl text-gray-600 dark:text-gray-400 mb-6 flex items-center justify-center gap-2">
-            <Heart className="w-5 h-5 text-pink-400" fill="currentColor" />
-            记录爱情中的每一个美好瞬间
-            <Heart className="w-5 h-5 text-pink-400" fill="currentColor" />
-          </p>
-
-          {/* 恋爱天数 */}
-          <div className="inline-flex items-center gap-3 px-6 py-3 bg-white/70 dark:bg-zinc-800/70 rounded-full shadow-lg backdrop-blur-sm border border-pink-100 dark:border-zinc-700">
-            <Calendar className="w-5 h-5 text-rose-400" />
-            <span className="text-gray-600 dark:text-gray-300">
-              在一起 <span className="font-bold text-rose-500 text-xl">{daysTogether}</span> 天
-            </span>
-            <Sparkles className="w-4 h-4 text-amber-400" />
-          </div>
-
-          {/* 滚动提示 */}
-          <button 
-            onClick={() => scrollToSection('photos')}
-            className="mt-16 animate-bounce inline-flex flex-col items-center gap-2 text-gray-400 hover:text-rose-400 transition-colors"
-          >
-            <span className="text-sm">向下滑动</span>
-            <ChevronDown className="w-5 h-5" />
-          </button>
         </div>
       </section>
 
-      {/* 照片墙区块 */}
-      <section id="photos" className="py-20 px-6">
+      {/* 关于我们区块 */}
+      <section id="about" className="py-20 px-6 bg-zinc-50 dark:bg-zinc-900">
+        <div className="max-w-4xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              <span className="inline-block bg-pink-400 text-white px-4 py-1 rounded-lg mr-2">关于</span>
+              <span className="inline-block bg-blue-400 text-white px-4 py-1 rounded-lg">我们</span>
+            </h2>
+            <p className="text-zinc-500 dark:text-zinc-400">我们的故事，从这里开始</p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8">
+            {/* 她的信息 */}
+            <div className="bg-white dark:bg-zinc-800 rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 p-6 hover:border-pink-400 transition-colors">
+              <div className="flex items-center gap-4 mb-4">
+                <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-pink-400">
+                  <img src="/photo1.jpg" alt="她" className="w-full h-full object-cover" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-lg">关于她</h3>
+                  <p className="text-zinc-500 text-sm">可爱、温柔、美丽</p>
+                </div>
+              </div>
+              <p className="text-zinc-600 dark:text-zinc-300">
+                喜欢唱歌、追剧、美食，热爱生活中的每一个小确幸。
+              </p>
+            </div>
+
+            {/* 他的信息 */}
+            <div className="bg-white dark:bg-zinc-800 rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 p-6 hover:border-blue-400 transition-colors">
+              <div className="flex items-center gap-4 mb-4">
+                <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-blue-400">
+                  <img src="/photo2.jpg" alt="他" className="w-full h-full object-cover" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-lg">关于他</h3>
+                  <p className="text-zinc-500 text-sm">阳光、幽默、靠谱</p>
+                </div>
+              </div>
+              <p className="text-zinc-600 dark:text-zinc-300">
+                喜欢运动、游戏、科技，愿意为她学习做饭。
+              </p>
+            </div>
+          </div>
+
+          {/* 我们的故事 */}
+          <div className="mt-12 bg-white dark:bg-zinc-800 rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 p-6">
+            <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
+              <Heart className="w-5 h-5 text-pink-500" fill="currentColor" />
+              我们的故事
+            </h3>
+            <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">
+              2025年8月30日，我们正式在一起。从相识到相恋，每一个瞬间都值得珍藏。
+              这个小站用来记录我们的点点滴滴，感谢你的来访。
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 相册区块 */}
+      <section id="gallery" className="py-20 px-6">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-800 dark:text-gray-100 mb-4 flex items-center justify-center gap-3">
-              <Camera className="w-8 h-8 text-pink-400" />
-              照片墙
-              <Camera className="w-8 h-8 text-pink-400" />
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              <span className="inline-block bg-amber-400 text-white px-4 py-1 rounded-lg mr-2">甜蜜</span>
+              <span className="inline-block bg-rose-400 text-white px-4 py-1 rounded-lg">相册</span>
             </h2>
-            <p className="text-gray-500 dark:text-gray-400">记录我们的美好时光</p>
+            <p className="text-zinc-500 dark:text-zinc-400">记录我们的美好时光</p>
           </div>
 
           {photoPosts.length === 0 ? (
-            <div className="text-center py-16 bg-white/50 dark:bg-zinc-800/50 rounded-3xl border border-dashed border-pink-200 dark:border-zinc-700">
-              <ImageIcon className="w-16 h-16 mx-auto text-pink-300 dark:text-pink-500/30 mb-4" />
-              <p className="text-gray-400 dark:text-gray-500">还没有照片哦</p>
-              <p className="text-sm text-gray-300 dark:text-gray-600 mt-2">去后台添加你们的照片吧~</p>
+            <div className="text-center py-16 bg-zinc-50 dark:bg-zinc-900 rounded-2xl border-2 border-dashed border-zinc-300 dark:border-zinc-700">
+              <ImageIcon className="w-16 h-16 mx-auto text-zinc-300 dark:text-zinc-600 mb-4" />
+              <p className="text-zinc-400">还没有照片哦</p>
+              <p className="text-sm text-zinc-300 dark:text-zinc-600 mt-2">去后台添加你们的照片吧~</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
               {photoPosts.map((post, index) => (
                 <Dialog key={post.id}>
                   <DialogTrigger asChild>
                     <div 
-                      className={`relative group cursor-pointer overflow-hidden rounded-2xl ${
+                      className={`relative group cursor-pointer overflow-hidden rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 hover:border-pink-400 transition-colors ${
                         index % 5 === 0 ? 'md:col-span-2 md:row-span-2' : ''
                       }`}
                     >
@@ -245,9 +438,6 @@ export default function Home() {
                       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                         <div className="absolute bottom-0 left-0 right-0 p-4">
                           <p className="text-white text-sm line-clamp-2">{post.content}</p>
-                          <p className="text-white/70 text-xs mt-1">
-                            {format(new Date(post.created_at), 'yyyy年MM月dd日', { locale: zhCN })}
-                          </p>
                         </div>
                       </div>
                     </div>
@@ -266,121 +456,56 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 动态时间线 */}
-      <section id="timeline" className="py-20 px-6 bg-white/30 dark:bg-zinc-900/30">
-        <div className="max-w-3xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-800 dark:text-gray-100 mb-4 flex items-center justify-center gap-3">
-              <Clock className="w-8 h-8 text-rose-400" />
-              我们的故事
-            </h2>
-            <p className="text-gray-500 dark:text-gray-400">每一天都值得被记录</p>
-          </div>
-
-          {posts.length === 0 ? (
-            <div className="text-center py-16 text-gray-400">
-              <Quote className="w-12 h-12 mx-auto mb-4 text-pink-300" />
-              <p>故事正在书写中...</p>
-            </div>
-          ) : (
-            <div className="relative">
-              {/* 时间线 */}
-              <div className="absolute left-8 md:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-pink-300 via-rose-300 to-orange-300 dark:from-pink-600 dark:via-rose-600 dark:to-orange-600" />
-              
-              <div className="space-y-12">
-                {posts.map((post, index) => (
-                  <div 
-                    key={post.id} 
-                    className={`relative flex items-start gap-6 ${
-                      index % 2 === 0 ? 'md:flex-row' : 'md:flex-row-reverse'
-                    }`}
-                  >
-                    {/* 时间点 */}
-                    <div className="absolute left-8 md:left-1/2 -translate-x-1/2 w-4 h-4 bg-white dark:bg-zinc-800 rounded-full border-4 border-pink-400 dark:border-pink-500 z-10" />
-                    
-                    {/* 内容卡片 */}
-                    <div className={`ml-16 md:ml-0 md:w-[calc(50%-2rem)] ${
-                      index % 2 === 0 ? 'md:pr-8' : 'md:pl-8'
-                    }`}>
-                      <div className="bg-white dark:bg-zinc-800 rounded-2xl p-6 shadow-lg shadow-pink-100/50 dark:shadow-zinc-900/50 border border-pink-50 dark:border-zinc-700 hover:shadow-xl hover:shadow-pink-200/30 dark:hover:shadow-pink-500/10 transition-shadow">
-                        <time className="text-sm text-pink-500 dark:text-pink-400 font-medium">
-                          {format(new Date(post.created_at), 'yyyy年MM月dd日 EEEE', { locale: zhCN })}
-                        </time>
-                        <p className="mt-3 text-gray-700 dark:text-gray-300 whitespace-pre-wrap leading-relaxed">
-                          {post.content}
-                        </p>
-                        {post.image_url && (
-                          <img
-                            src={post.image_url}
-                            alt=""
-                            className="mt-4 rounded-xl max-h-64 w-full object-cover"
-                          />
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-
       {/* 留言区块 */}
-      <section id="messages" className="py-20 px-6">
+      <section id="contact" className="py-20 px-6 bg-zinc-50 dark:bg-zinc-900">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-800 dark:text-gray-100 mb-4 flex items-center justify-center gap-3">
-              <MessageCircle className="w-8 h-8 text-pink-400" />
-              留言板
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">
+              <span className="inline-block bg-violet-400 text-white px-4 py-1 rounded-lg mr-2">给我们</span>
+              <span className="inline-block bg-pink-400 text-white px-4 py-1 rounded-lg">留言</span>
             </h2>
-            <p className="text-gray-500 dark:text-gray-400">给我们留下你的祝福吧~</p>
+            <p className="text-zinc-500 dark:text-zinc-400">期待听到你的声音</p>
           </div>
 
           <div className="grid md:grid-cols-2 gap-8">
-            {/* 留言展示 */}
-            <div className="bg-white/70 dark:bg-zinc-800/70 rounded-3xl p-6 shadow-lg border border-pink-100 dark:border-zinc-700">
-              <h3 className="font-medium text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
-                <Heart className="w-4 h-4 text-pink-400" fill="currentColor" />
-                留言 ({messages.length})
+            {/* 留言列表 */}
+            <div className="bg-white dark:bg-zinc-800 rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 p-6">
+              <h3 className="font-bold mb-4 flex items-center gap-2">
+                <MessageCircle className="w-5 h-5 text-pink-500" />
+                留言板 ({messages.length})
               </h3>
               
-              <div className="h-80 overflow-y-auto space-y-4 pr-2">
+              <div className="h-64 overflow-y-auto space-y-3 pr-2">
                 {messages.length === 0 ? (
-                  <div className="h-full flex items-center justify-center text-gray-400">
-                    <p>还没有留言，来第一个吧~</p>
-                  </div>
+                  <p className="text-center text-zinc-400 py-8">还没有留言，来第一个吧~</p>
                 ) : (
                   messages.map((msg) => (
                     <div 
                       key={msg.id}
-                      className={`flex gap-3 ${msg.is_owner ? 'flex-row-reverse' : ''}`}
+                      className={`flex gap-2 ${msg.is_owner ? 'flex-row-reverse' : ''}`}
                     >
                       <div 
-                        className={`shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium ${
+                        className={`shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium ${
                           msg.is_owner 
                             ? 'bg-gradient-to-br from-pink-400 to-rose-500 text-white'
-                            : 'bg-gradient-to-br from-purple-100 to-pink-100 dark:from-purple-900 dark:to-pink-900 text-purple-600 dark:text-purple-300'
+                            : 'bg-zinc-200 dark:bg-zinc-700 text-zinc-600 dark:text-zinc-300'
                         }`}
                       >
                         {msg.is_owner ? '❤️' : msg.author_name.charAt(0)}
                       </div>
-                      <div className={`max-w-[75%] ${msg.is_owner ? 'text-right' : ''}`}>
+                      <div className={`max-w-[80%] ${msg.is_owner ? 'text-right' : ''}`}>
                         {!msg.is_owner && (
-                          <p className="text-xs text-gray-400 mb-1">{msg.author_name}</p>
+                          <p className="text-xs text-zinc-400 mb-1">{msg.author_name}</p>
                         )}
                         <div 
-                          className={`rounded-2xl px-4 py-2.5 text-sm ${
+                          className={`rounded-xl px-3 py-2 text-sm ${
                             msg.is_owner 
-                              ? 'bg-gradient-to-r from-pink-400 to-rose-500 text-white rounded-tr-md'
-                              : 'bg-gray-100 dark:bg-zinc-700 text-gray-700 dark:text-gray-300 rounded-tl-md'
+                              ? 'bg-gradient-to-r from-pink-400 to-rose-500 text-white'
+                              : 'bg-zinc-100 dark:bg-zinc-700 text-zinc-700 dark:text-zinc-300'
                           }`}
                         >
                           {msg.content}
                         </div>
-                        <p className="text-xs text-gray-300 dark:text-gray-500 mt-1">
-                          {formatDistanceToNow(new Date(msg.created_at), { addSuffix: true, locale: zhCN })}
-                        </p>
                       </div>
                     </div>
                   ))
@@ -389,37 +514,33 @@ export default function Home() {
               </div>
             </div>
 
-            {/* 发送留言 */}
-            <div className="bg-gradient-to-br from-pink-50 to-rose-50 dark:from-zinc-800 dark:to-zinc-800/50 rounded-3xl p-6 border border-pink-100 dark:border-zinc-700">
-              <h3 className="font-medium text-gray-700 dark:text-gray-300 mb-4 flex items-center gap-2">
-                <Send className="w-4 h-4 text-pink-400" />
+            {/* 发送表单 */}
+            <div className="bg-white dark:bg-zinc-800 rounded-2xl border-2 border-zinc-200 dark:border-zinc-700 p-6">
+              <h3 className="font-bold mb-4 flex items-center gap-2">
+                <Send className="w-5 h-5 text-blue-500" />
                 写留言
               </h3>
               
               <form onSubmit={sendMessage} className="space-y-4">
-                <div>
-                  <Input
-                    placeholder="你的名字"
-                    value={authorName}
-                    onChange={(e) => setAuthorName(e.target.value)}
-                    className="bg-white dark:bg-zinc-700 border-pink-200 dark:border-zinc-600 focus:border-pink-400 focus:ring-pink-400"
-                  />
-                </div>
-                <div>
-                  <Textarea
-                    placeholder="写下你想对我们说的话..."
-                    value={newMessage}
-                    onChange={(e) => setNewMessage(e.target.value)}
-                    rows={4}
-                    className="bg-white dark:bg-zinc-700 border-pink-200 dark:border-zinc-600 focus:border-pink-400 focus:ring-pink-400 resize-none"
-                  />
-                </div>
+                <Input
+                  placeholder="你的名字"
+                  value={authorName}
+                  onChange={(e) => setAuthorName(e.target.value)}
+                  className="border-2 border-zinc-200 dark:border-zinc-700 rounded-xl"
+                />
+                <Textarea
+                  placeholder="写下你想说的话..."
+                  value={newMessage}
+                  onChange={(e) => setNewMessage(e.target.value)}
+                  rows={4}
+                  className="border-2 border-zinc-200 dark:border-zinc-700 rounded-xl resize-none"
+                />
                 <Button 
                   type="submit"
                   disabled={sending || !newMessage.trim()}
-                  className="w-full bg-gradient-to-r from-pink-400 to-rose-500 hover:from-pink-500 hover:to-rose-600 text-white gap-2"
+                  className="w-full bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 rounded-xl py-6"
                 >
-                  <Send className="w-4 h-4" />
+                  <Send className="w-4 h-4 mr-2" />
                   {sending ? '发送中...' : '发送留言'}
                 </Button>
               </form>
@@ -429,47 +550,24 @@ export default function Home() {
       </section>
 
       {/* 页脚 */}
-      <footer className="py-12 px-6 bg-gradient-to-r from-pink-100/50 via-rose-100/50 to-orange-100/50 dark:from-zinc-900 dark:to-zinc-900">
+      <footer className="py-8 px-6 border-t border-zinc-200 dark:border-zinc-800">
         <div className="max-w-4xl mx-auto text-center">
           <div className="flex justify-center items-center gap-2 mb-4">
-            <Heart className="w-6 h-6 text-pink-400 animate-pulse" fill="currentColor" />
+            <Heart className="w-5 h-5 text-pink-500" fill="currentColor" />
           </div>
-          <p className="text-gray-500 dark:text-gray-400 mb-4">
-            感谢你的来访，愿你们的爱情也甜甜蜜蜜~
-          </p>
-          <div className="flex justify-center gap-6 text-sm text-gray-400">
-            <button 
-              onClick={() => scrollToSection('photos')}
-              className="hover:text-pink-400 transition-colors"
-            >
-              照片墙
-            </button>
-            <button 
-              onClick={() => scrollToSection('timeline')}
-              className="hover:text-pink-400 transition-colors"
-            >
-              我们的故事
-            </button>
-            <a 
-              href="/admin"
-              className="hover:text-pink-400 transition-colors"
-            >
-              管理后台
-            </a>
+          <p className="text-zinc-500 text-sm mb-4">感谢你的来访</p>
+          <div className="flex justify-center gap-4 text-sm text-zinc-400">
+            <button onClick={() => scrollToSection('home')} className="hover:text-pink-500 transition-colors">首页</button>
+            <button onClick={() => scrollToSection('about')} className="hover:text-pink-500 transition-colors">关于</button>
+            <button onClick={() => scrollToSection('gallery')} className="hover:text-pink-500 transition-colors">相册</button>
+            <button onClick={() => scrollToSection('contact')} className="hover:text-pink-500 transition-colors">留言</button>
           </div>
         </div>
       </footer>
-
-      {/* 添加浮动动画样式 */}
-      <style jsx global>{`
-        @keyframes float {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-20px); }
-        }
-        .animate-float {
-          animation: float 4s ease-in-out infinite;
-        }
-      `}</style>
     </div>
   );
+}
+
+function Separator() {
+  return <div className="h-px bg-zinc-200 dark:bg-zinc-700 my-2" />;
 }
