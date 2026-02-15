@@ -4,11 +4,11 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: '新应用 | 扣子编程',
-    template: '%s | 扣子编程',
+    default: 'MyPlanet - 我的个人小站',
+    template: '%s | MyPlanet',
   },
   description:
-    '扣子编程是一款一站式云端 Vibe Coding 开发平台。通过对话轻松构建智能体、工作流和网站，实现从创意到上线的无缝衔接。',
+    '欢迎来到我的个人空间，在这里记录生活、分享点滴，期待与你交流。',
   keywords: [
     '扣子编程',
     'Coze Code',
